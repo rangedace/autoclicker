@@ -1,0 +1,26 @@
+[package]
+name = "autoclicker"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "Autoclicker Windows minimaliste (SendInput + minuterie haute resolution)"
+license = "MIT"
+
+[dependencies]
+# Seule dependance : les liaisons officielles Win32. On n'active que les
+# modules reellement utilises pour garder la compilation rapide.
+windows = { version = "0.62", default-features = false, features = [
+    "std",
+    "Win32_Foundation",
+    "Win32_Media",                     # timeBeginPeriod (repli sur ancien Windows)
+    "Win32_Security",                  # SECURITY_ATTRIBUTES (signature de CreateWaitableTimerExW)
+    "Win32_System_Threading",          # minuterie attendable haute resolution
+    "Win32_UI_Input_KeyboardAndMouse", # SendInput, RegisterHotKey
+    "Win32_UI_WindowsAndMessaging",    # boucle de messages (WM_HOTKEY)
+] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
